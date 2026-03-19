@@ -25,9 +25,12 @@ export const ResponseContract = {
     const data = body.data as Record<string, unknown>
     expect(data).toHaveProperty('data')
     expect(Array.isArray(data.data)).toBe(true)
-    expect(data).toHaveProperty('currentPage')
+    // Some endpoints use camelCase (currentPage), others use snake_case (current_page)
+    const hasCurrentPage = 'currentPage' in data || 'current_page' in data
+    expect(hasCurrentPage, 'Expected currentPage or current_page').toBe(true)
     expect(data).toHaveProperty('total')
-    expect(data).toHaveProperty('perPage')
+    const hasPerPage = 'perPage' in data || 'per_page' in data
+    expect(hasPerPage, 'Expected perPage or per_page').toBe(true)
   },
 
   /**
