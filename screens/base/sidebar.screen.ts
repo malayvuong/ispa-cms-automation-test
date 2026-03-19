@@ -1,5 +1,5 @@
 import { Page, expect } from '@playwright/test'
-import { WaitHelpers } from '../helpers/wait-helpers'
+import { WaitHelpers } from '../../helpers/wait-helpers'
 
 /**
  * Admin sidebar navigation interactions.

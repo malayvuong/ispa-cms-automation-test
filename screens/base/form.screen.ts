@@ -1,5 +1,5 @@
 import { Page, Locator, expect } from '@playwright/test'
-import { WaitHelpers } from '../helpers/wait-helpers'
+import { WaitHelpers } from '../../helpers/wait-helpers'
 
 /**
  * Shared form interactions for admin create/edit pages.
@@ -8,7 +8,7 @@ import { WaitHelpers } from '../helpers/wait-helpers'
 export class FormScreen {
   readonly form: Locator
 
-  constructor(private page: Page) {
+  constructor(protected page: Page) {
     this.form = page.locator('.ant-form, form').first()
   }
 

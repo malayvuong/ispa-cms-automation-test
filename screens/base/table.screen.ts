@@ -1,5 +1,5 @@
 import { Page, Locator, expect } from '@playwright/test'
-import { WaitHelpers } from '../helpers/wait-helpers'
+import { WaitHelpers } from '../../helpers/wait-helpers'
 
 /**
  * Shared table interactions for admin list pages.
@@ -8,7 +8,7 @@ import { WaitHelpers } from '../helpers/wait-helpers'
 export class TableScreen {
   readonly table: Locator
 
-  constructor(private page: Page) {
+  constructor(protected page: Page) {
     this.table = page.locator('.ant-table-wrapper').first()
   }
 
