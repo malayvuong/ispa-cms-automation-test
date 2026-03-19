@@ -90,7 +90,7 @@ export class ApiClient {
   /**
    * Login and store token. Returns the auth response.
    */
-  async login(email?: string, password?: string): Promise<ApiResponse> {
+  async login(username?: string, password?: string): Promise<ApiResponse> {
     const res = await fetch(`${this.baseUrl}/api/v2/admin/auth/sign-in`, {
       method: 'POST',
       headers: {
@@ -99,7 +99,7 @@ export class ApiClient {
         'ISPA-ADMIN-AUTH-KEY': ADMIN_AUTH_KEY,
       },
       body: JSON.stringify({
-        email: email || process.env.ADMIN_EMAIL,
+        username: username || process.env.ADMIN_USERNAME,
         password: password || process.env.ADMIN_PASSWORD,
       }),
     })
