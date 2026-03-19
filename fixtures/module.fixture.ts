@@ -10,6 +10,12 @@ import { SidebarScreen } from '../screens/base/sidebar.screen'
 import { FailureReporter } from '../helpers/failure-reporter'
 
 /**
+ * Cached API token to avoid hitting the login rate limit (10 req/min).
+ * Shared across all tests within the same worker process.
+ */
+let cachedToken: string | undefined
+
+/**
  * Full test fixture with all cross-system test tools.
  * Use this as the base for all test files.
  */
@@ -25,7 +31,12 @@ export const test = base.extend<{
 }>({
   api: async ({}, use) => {
     const client = new ApiClient()
-    await client.login()
+    if (cachedToken) {
+      client.setToken(cachedToken)
+    } else {
+      await client.login()
+      cachedToken = (client as any).token
+    }
     await use(client)
   },
 

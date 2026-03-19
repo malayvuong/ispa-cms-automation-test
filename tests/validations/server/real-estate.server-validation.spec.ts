@@ -5,31 +5,33 @@ test.describe('Real Estate Server Validation Contract', () => {
   test('empty POST /real-estate/project returns validation error', async ({ api }) => {
     const res = await api.post<any>('/real-estate/project', {})
 
-    expect(res.status).toBe('error')
+    expect(res).toHaveProperty('status', 'error')
+    expect(res).toHaveProperty('error_code', 'VALIDATION_FAILED')
     ResponseContract.assertValidationError(res)
   })
 
-  test('project validation requires name', async ({ api }) => {
+  test('project validation messages reference required fields', async ({ api }) => {
     const res = await api.post<any>('/real-estate/project', {})
-    const errors = (res as any).errors || (res as any).data?.errors || {}
-    const errorKeys = Object.keys(errors)
+    const messages = (res as any).message as string[]
 
-    expect(errorKeys).toContain('name')
+    const allMessages = messages.join(' ').toLowerCase()
+    expect(allMessages).toContain('tên')
   })
 
   test('empty POST /real-estate/property returns validation error', async ({ api }) => {
     const res = await api.post<any>('/real-estate/property', {})
 
-    expect(res.status).toBe('error')
+    expect(res).toHaveProperty('status', 'error')
+    expect(res).toHaveProperty('error_code', 'VALIDATION_FAILED')
     ResponseContract.assertValidationError(res)
   })
 
-  test('property validation requires name', async ({ api }) => {
+  test('property validation messages reference required fields', async ({ api }) => {
     const res = await api.post<any>('/real-estate/property', {})
-    const errors = (res as any).errors || (res as any).data?.errors || {}
-    const errorKeys = Object.keys(errors)
+    const messages = (res as any).message as string[]
 
-    expect(errorKeys).toContain('name')
+    const allMessages = messages.join(' ').toLowerCase()
+    expect(allMessages).toContain('tên')
   })
 
   test('property rejects invalid direction value', async ({ api }) => {

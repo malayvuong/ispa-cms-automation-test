@@ -5,19 +5,21 @@ test.describe('Menu Server Validation Contract', () => {
   test('empty POST /menu returns validation error response', async ({ api }) => {
     const res = await api.post<any>('/menu', {})
 
-    expect(res.status).toBe('error')
+    expect(res).toHaveProperty('status', 'error')
+    expect(res).toHaveProperty('error_code', 'VALIDATION_FAILED')
     ResponseContract.assertValidationError(res)
   })
 
-  test('validation requires name, group_key, language_id, status', async ({ api }) => {
+  test('validation messages reference required fields', async ({ api }) => {
     const res = await api.post<any>('/menu', {})
-    const errors = (res as any).errors || (res as any).data?.errors || {}
-    const errorKeys = Object.keys(errors)
+    const messages = (res as any).message as string[]
 
-    expect(errorKeys).toContain('name')
-    expect(errorKeys).toContain('group_key')
-    expect(errorKeys).toContain('language_id')
-    expect(errorKeys).toContain('status')
+    const allMessages = messages.join(' ').toLowerCase()
+    // Should mention name, group_key, language, status
+    expect(allMessages).toContain('tên')
+    expect(allMessages).toContain('group key')
+    expect(allMessages).toContain('ngôn ngữ')
+    expect(allMessages).toContain('trạng thái')
   })
 
   test('validation rejects invalid language_id', async ({ api }) => {

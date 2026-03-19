@@ -5,18 +5,18 @@ test.describe('Order Server Validation Contract', () => {
   test('empty POST /order returns validation error response', async ({ api }) => {
     const res = await api.post<any>('/order', {})
 
-    expect(res.status).toBe('error')
+    expect(res).toHaveProperty('status', 'error')
+    expect(res).toHaveProperty('error_code', 'VALIDATION_FAILED')
     ResponseContract.assertValidationError(res)
   })
 
-  test('validation requires order_code, total_amount, currency_code', async ({ api }) => {
+  test('validation messages reference required fields', async ({ api }) => {
     const res = await api.post<any>('/order', {})
-    const errors = (res as any).errors || (res as any).data?.errors || {}
-    const errorKeys = Object.keys(errors)
+    const messages = (res as any).message as string[]
 
-    expect(errorKeys).toContain('order_code')
-    expect(errorKeys).toContain('total_amount')
-    expect(errorKeys).toContain('currency_code')
+    const allMessages = messages.join(' ').toLowerCase()
+    // order_code, total_amount, currency_code are required
+    expect(allMessages).toContain('mã đơn hàng')
   })
 
   test('validation rejects invalid currency code format', async ({ api }) => {

@@ -32,13 +32,21 @@ export const ResponseContract = {
 
   /**
    * Assert validation error response shape.
-   * Expected: 422 status with { message, errors: { field: [messages] } }
+   * iSPA CMS returns: { status: "error", message: string[], error_code: "VALIDATION_FAILED" }
+   * with HTTP 406 (or 422 for some endpoints).
    */
-  assertValidationError(exchange: CapturedExchange) {
-    expect(exchange.response.status).toBe(422)
-    const body = exchange.response.body as Record<string, unknown>
-    expect(body).toHaveProperty('errors')
-    expect(typeof body.errors).toBe('object')
+  assertValidationError(res: CapturedExchange | Record<string, unknown>) {
+    // Support both CapturedExchange (from network capture) and raw API response
+    const body = 'response' in res
+      ? (res as CapturedExchange).response.body as Record<string, unknown>
+      : res as Record<string, unknown>
+
+    expect(body).toHaveProperty('status', 'error')
+    expect(body).toHaveProperty('error_code', 'VALIDATION_FAILED')
+    expect(body).toHaveProperty('message')
+    const messages = (body as any).message
+    expect(Array.isArray(messages), 'message should be an array of strings').toBe(true)
+    expect(messages.length, 'Should have at least one validation error').toBeGreaterThan(0)
   },
 
   /**

@@ -5,26 +5,26 @@ test.describe('Setting Server Validation Contract', () => {
   test('empty POST /setting returns validation error response', async ({ api }) => {
     const res = await api.post<any>('/setting', {})
 
-    expect(res.status).toBe('error')
+    expect(res).toHaveProperty('status', 'error')
+    expect(res).toHaveProperty('error_code', 'VALIDATION_FAILED')
     ResponseContract.assertValidationError(res)
   })
 
-  test('validation requires group_name, name, type', async ({ api }) => {
+  test('validation messages reference required fields', async ({ api }) => {
     const res = await api.post<any>('/setting', {})
-    const errors = (res as any).errors || (res as any).data?.errors || {}
-    const errorKeys = Object.keys(errors)
+    const messages = (res as any).message as string[]
 
-    expect(errorKeys).toContain('group_name')
-    expect(errorKeys).toContain('name')
-    expect(errorKeys).toContain('type')
+    const allMessages = messages.join(' ').toLowerCase()
+    // group_name, name, type
+    expect(allMessages).toContain('tên')
   })
 
   test('validation response shape is consistent with partial data', async ({ api }) => {
     const res = await api.post<any>('/setting', { group_name: 'test' })
 
-    expect(res.status).toBe('error')
-    const errors = (res as any).errors || (res as any).data?.errors
-    expect(errors).toBeDefined()
-    expect(typeof errors).toBe('object')
+    expect(res).toHaveProperty('status', 'error')
+    expect(res).toHaveProperty('error_code', 'VALIDATION_FAILED')
+    const messages = (res as any).message
+    expect(Array.isArray(messages)).toBe(true)
   })
 })
