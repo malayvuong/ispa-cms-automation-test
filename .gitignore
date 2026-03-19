@@ -137,3 +137,17 @@ dist
 # Vite logs files
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+
+# Playwright
+test-results/
+reports/
+.auth/
+playwright-report/
+blob-report/
+
+# Environment
+.env.local
+.env.ci
+
+# OS
+.DS_Store
