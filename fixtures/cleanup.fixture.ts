@@ -43,6 +43,7 @@ export class Cleanup {
       're-project', 're-investor', 're-property',
       'edu-subject', 'edu-instructor',
       'role', 'language',
+      'contact', 'email', 'menu', 'widget',
     ]
 
     for (const entityName of sweepableEntities) {

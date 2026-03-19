@@ -11,6 +11,11 @@ import { reProjectCreateData, reInvestorCreateData, rePropertyCreateData } from 
 import { eduSubjectCreateData, eduInstructorCreateData } from '../data/education.data'
 import { roleCreateData } from '../data/role.data'
 import { languageCreateData } from '../data/language.data'
+import { contactCreateData } from '../data/contact.data'
+import { emailCreateData } from '../data/email.data'
+import { menuCreateData } from '../data/menu.data'
+import { widgetCreateData } from '../data/widget.data'
+import { settingCreateData } from '../data/setting.data'
 
 /**
  * Factory for creating test data via API (not UI).
@@ -309,6 +314,108 @@ export class DataFactory {
         if (match?.id) id = match.id
       }
       if (id) this.manifest.record('language', id)
+    }
+
+    return { ...data, id, response: res }
+  }
+
+  async createContact(overrides: Record<string, unknown> = {}) {
+    const data = contactCreateData(overrides)
+    const res = await this.api.post('/contact', data)
+
+    let id: number | undefined
+    if (res.status === 'success') {
+      const responseData = (res as any).data
+      if (responseData?.id) {
+        id = responseData.id
+      } else {
+        const listRes = await this.api.get<any>(`/contact?search=${encodeURIComponent(data.name)}&pageSize=5`)
+        const items = listRes?.data?.data || []
+        const match = items.find((c: any) => c.name === data.name || c.email === data.email)
+        if (match?.id) id = match.id
+      }
+      if (id) this.manifest.record('contact', id)
+    }
+
+    return { ...data, id, response: res }
+  }
+
+  async createEmail(overrides: Record<string, unknown> = {}) {
+    const data = emailCreateData(overrides)
+    const res = await this.api.post('/email', data)
+
+    let id: number | undefined
+    if (res.status === 'success') {
+      const responseData = (res as any).data
+      if (responseData?.id) {
+        id = responseData.id
+      } else {
+        const listRes = await this.api.get<any>(`/email?search=${encodeURIComponent(data.subject)}&pageSize=5`)
+        const items = listRes?.data?.data || []
+        const match = items.find((e: any) => e.subject === data.subject)
+        if (match?.id) id = match.id
+      }
+      if (id) this.manifest.record('email', id)
+    }
+
+    return { ...data, id, response: res }
+  }
+
+  async createMenu(overrides: Record<string, unknown> = {}) {
+    const data = menuCreateData(overrides)
+    const res = await this.api.post('/menu', data)
+
+    let id: number | undefined
+    if (res.status === 'success') {
+      const responseData = (res as any).data
+      if (responseData?.id) {
+        id = responseData.id
+      } else {
+        const listRes = await this.api.get<any>(`/menu?search=${encodeURIComponent(data.name)}&pageSize=5`)
+        const items = listRes?.data?.data || listRes?.data || []
+        const arr = Array.isArray(items) ? items : []
+        const match = arr.find((m: any) => m.name === data.name)
+        if (match?.id) id = match.id
+      }
+      if (id) this.manifest.record('menu', id)
+    }
+
+    return { ...data, id, response: res }
+  }
+
+  async createWidget(overrides: Record<string, unknown> = {}) {
+    const data = widgetCreateData(overrides)
+    const res = await this.api.post('/widget', data)
+
+    let id: number | undefined
+    if (res.status === 'success') {
+      const responseData = (res as any).data
+      if (responseData?.id) {
+        id = responseData.id
+      } else {
+        const listRes = await this.api.get<any>(`/widget?search=${encodeURIComponent(data.name)}&pageSize=5`)
+        const items = listRes?.data?.data || listRes?.data || []
+        const arr = Array.isArray(items) ? items : []
+        const match = arr.find((w: any) => w.name === data.name)
+        if (match?.id) id = match.id
+      }
+      if (id) this.manifest.record('widget', id)
+    }
+
+    return { ...data, id, response: res }
+  }
+
+  async createSetting(overrides: Record<string, unknown> = {}) {
+    const data = settingCreateData(overrides)
+    const res = await this.api.post('/setting', data)
+
+    let id: number | undefined
+    if (res.status === 'success') {
+      const responseData = (res as any).data
+      if (responseData?.id) {
+        id = responseData.id
+      }
+      if (id) this.manifest.record('setting', id)
     }
 
     return { ...data, id, response: res }
