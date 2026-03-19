@@ -7,6 +7,7 @@ import { TableScreen } from '../screens/table.screen'
 import { FormScreen } from '../screens/form.screen'
 import { ModalScreen } from '../screens/modal.screen'
 import { SidebarScreen } from '../screens/sidebar.screen'
+import { FailureReporter } from '../helpers/failure-reporter'
 
 /**
  * Full test fixture with all cross-system test tools.
@@ -61,3 +62,19 @@ export const test = base.extend<{
 })
 
 export { expect } from '@playwright/test'
+export { FailureReporter }
+
+// Auto-dump failure context pattern — add to test files that need it:
+//
+// test.afterEach(async ({ page, capture }, testInfo) => {
+//   if (testInfo.status !== 'passed') {
+//     await FailureReporter.dump({
+//       testName: testInfo.title,
+//       timestamp: new Date().toISOString(),
+//       currentUrl: page.url(),
+//       lastApiExchange: capture.last(/\/api\//),
+//       allApiExchanges: capture.all(),
+//       errorMessage: testInfo.error?.message || 'Unknown error',
+//     })
+//   }
+// })
