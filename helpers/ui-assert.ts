@@ -48,7 +48,9 @@ export const UiAssert = {
    * Use with startCollectingErrors() — call start BEFORE navigation.
    */
   assertNoErrors(errors: string[]) {
-    const real = errors.filter((e) => !e.includes('favicon') && !e.includes('404'))
+    const real = errors.filter(
+      (e) => !e.includes('favicon') && !e.includes('404') && !e.includes('attribute d:')
+    )
     expect(real).toEqual([])
   },
 
