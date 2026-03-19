@@ -1,23 +1,28 @@
-const PREFIX = process.env.TEST_DATA_PREFIX || 'e2e-test'
-
 /**
- * Generates unique test data identifiers.
- * All test-created records use this prefix for easy identification and cleanup.
+ * Each test run gets a unique runId.
+ * Format: {YYYYMMDD}T{HHmm}-{random5}
+ * This allows cleanup to target a specific run.
  */
-export const TestPrefix = PREFIX
+const now = new Date()
+const datePart = now.toISOString().replace(/[-:]/g, '').slice(0, 13) // 20260319T0030
+const randomPart = Math.random().toString(36).slice(2, 7)
+
+export const RunId = `${datePart}-${randomPart}`
+export const TestPrefix = process.env.TEST_DATA_PREFIX || 'e2e-test'
+export const FullPrefix = `${TestPrefix}-${RunId}`
 
 export function uniqueId(): string {
-  return `${PREFIX}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
+  return `${FullPrefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
 }
 
 export function uniqueTitle(base: string): string {
-  return `${PREFIX} ${base} ${Date.now()}`
+  return `${FullPrefix} ${base} ${Date.now()}`
 }
 
 export function uniqueEmail(): string {
-  return `${PREFIX}-${Date.now()}@test.ispa.io`
+  return `${FullPrefix}-${Date.now()}@test.ispa.io`.toLowerCase()
 }
 
 export function uniqueSlug(base: string): string {
-  return `${PREFIX}-${base}-${Date.now()}`
+  return `${FullPrefix}-${base}-${Date.now()}`.toLowerCase().replace(/[^a-z0-9-]/g, '-')
 }

@@ -1,78 +1,80 @@
 import { ApiClient } from '../helpers/api-client'
+import { RunManifest } from './run-manifest'
+import { getPolicy } from '../config/identifier-policy'
 import { TestPrefix } from '../data/shared.data'
 
 /**
- * Cleanup utility to remove test-created data after suite runs.
- * Searches for records with the test prefix and deletes them.
+ * Cleanup strategy:
+ * 1. MANIFEST-FIRST: Delete all entities tracked in the run manifest.
+ * 2. SWEEP-SECOND: Search for any remaining entities with test prefix.
+ *
+ * Manifest cleanup is precise and fast.
+ * Sweep cleanup catches anything the manifest missed.
  */
 export class Cleanup {
-  constructor(private api: ApiClient) {}
+  private manifest: RunManifest
+
+  constructor(private api: ApiClient) {
+    this.manifest = new RunManifest()
+  }
 
   /**
-   * Delete all posts with test prefix in title.
+   * Phase 1: Delete all manifest-tracked entities by their exact identifier.
    */
-  async cleanupPosts() {
-    try {
-      const res = await this.api.get<{ data: Array<{ id: number; title: string; uuid?: string }> }>(
-        `/post?search=${TestPrefix}&per_page=100`
-      )
-      const posts = res.data?.data || []
-      for (const post of posts) {
-        if (post.title?.includes(TestPrefix)) {
-          if (!post.uuid) {
-            console.warn(`[cleanup] Post "${post.title}" has no UUID — skipping (UUID-first violation)`)
-            continue
-          }
-          await this.api.delete(`/post/${post.uuid}`).catch(() => {})
-        }
+  async cleanupByManifest() {
+    const entries = this.manifest.all()
+    for (const entry of entries) {
+      try {
+        await this.api.delete(`${entry.apiPrefix}/${entry.identifierValue}`)
+        this.manifest.remove(entry.entity, entry.identifierValue)
+      } catch {
+        console.warn(`[cleanup] Failed to delete ${entry.entity}/${entry.identifierValue}`)
       }
-    } catch {
-      // Cleanup failures are non-fatal
     }
   }
 
   /**
-   * Delete all categories with test prefix.
+   * Phase 2: Sweep remaining test data by prefix search.
+   * Only targets entities where search-by-prefix is reliable.
    */
-  async cleanupCategories() {
-    try {
-      const res = await this.api.get<{ data: Array<{ id: number; title: string }> }>(
-        `/category?search=${TestPrefix}&per_page=100`
-      )
-      const items = res.data?.data || []
-      for (const item of items) {
-        if (item.title?.includes(TestPrefix)) {
-          await this.api.delete(`/category/${item.id}`).catch(() => {})
+  async cleanupBySweep() {
+    const sweepableEntities = ['post', 'user', 'category', 'product', 'brand']
+
+    for (const entityName of sweepableEntities) {
+      try {
+        const policy = getPolicy(entityName)
+        const res = await this.api.get<{ data: Array<Record<string, unknown>> }>(
+          `${policy.apiPrefix}?search=${TestPrefix}&per_page=100`
+        )
+        const items = (res.data as any)?.data || []
+
+        for (const item of items) {
+          const searchValue = String(item[policy.searchField] || '')
+          if (!searchValue.includes(TestPrefix)) continue
+
+          const idValue = policy.identifier === 'uuid' ? item.uuid
+            : policy.identifier === 'code' ? item.code
+            : item.id
+
+          if (!idValue) {
+            console.warn(`[cleanup-sweep] ${entityName} missing ${policy.identifier} — skipping`)
+            continue
+          }
+
+          await this.api.delete(`${policy.apiPrefix}/${idValue}`).catch(() => {})
         }
+      } catch {
+        // Sweep failures are non-fatal
       }
-    } catch {}
+    }
   }
 
   /**
-   * Delete all test users.
-   */
-  async cleanupUsers() {
-    try {
-      const res = await this.api.get<{ data: Array<{ id: number; uuid: string; name: string }> }>(
-        `/user?search=${TestPrefix}&per_page=100`
-      )
-      const items = res.data?.data || []
-      for (const item of items) {
-        if (item.name?.includes(TestPrefix)) {
-          await this.api.delete(`/user/${item.uuid}`).catch(() => {})
-        }
-      }
-    } catch {}
-  }
-
-  /**
-   * Run all cleanup routines.
+   * Run full cleanup: manifest first, then sweep.
    */
   async cleanupAll() {
-    await Promise.allSettled([
-      this.cleanupPosts(),
-      this.cleanupCategories(),
-      this.cleanupUsers(),
-    ])
+    await this.cleanupByManifest()
+    await this.cleanupBySweep()
+    this.manifest.clear()
   }
 }

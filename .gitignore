@@ -149,5 +149,8 @@ blob-report/
 .env.local
 .env.ci
 
+# Run manifest (test data tracking)
+.run-manifest.json
+
 # OS
 .DS_Store
