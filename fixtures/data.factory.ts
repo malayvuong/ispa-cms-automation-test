@@ -13,7 +13,23 @@ export class DataFactory {
   async createPost(overrides: Record<string, unknown> = {}) {
     const data = postCreateData(overrides)
     const res = await this.api.post('/post', data)
-    return { ...data, response: res }
+
+    // The store endpoint returns { status, message } without the entity.
+    // Look up the created post by slug to get its uuid.
+    let uuid: string | undefined
+    if (res.status === 'success') {
+      const slug = (data.slugs as any)?.slug
+      if (slug) {
+        const listRes = await this.api.get<any>(`/post?search=${encodeURIComponent(data.name)}&pageSize=5`)
+        const posts = listRes?.data?.data || []
+        const match = posts.find((p: any) => p.name === data.name || p.slug === slug)
+        if (match) {
+          uuid = match.uuid
+        }
+      }
+    }
+
+    return { ...data, uuid, response: res }
   }
 
   async createCategory(overrides: Record<string, unknown> = {}) {

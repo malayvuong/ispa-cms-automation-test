@@ -39,26 +39,61 @@ export class TableScreen {
 
   /**
    * Click the edit action for a row containing specific text.
-   * Looks for edit icon/button in the row's action column.
+   * iSPA CMS uses <span role="button"> with color classes for action icons:
+   * - view: text-green-500
+   * - edit: text-blue-500
+   * - delete: text-rose-500
    */
   async clickRowEdit(rowText: string) {
     const row = this.rowByText(rowText)
-    await row.locator('a[href*="update"], a[href*="edit"], button').filter({ hasText: /edit|Edit|sửa/i }).first().click()
+    // Try text-based button/link first
+    const textBtn = row.locator('a[href*="update"], a[href*="edit"], button').filter({ hasText: /edit|Edit|sửa/i }).first()
+    if (await textBtn.isVisible().catch(() => false)) {
+      await textBtn.click()
+    } else {
+      // Icon-only: edit is the blue action span, or second-to-last role="button" in action cell
+      const editIcon = row.locator('[role="button"].text-blue-500').first()
+      if (await editIcon.isVisible().catch(() => false)) {
+        await editIcon.click()
+      } else {
+        const actionBtns = row.locator('.ant-table-cell-fix-right [role="button"], td:last-child [role="button"]')
+        const count = await actionBtns.count()
+        await actionBtns.nth(count >= 3 ? count - 2 : count - 1).click()
+      }
+    }
   }
 
   /**
    * Click the delete action for a row containing specific text.
+   * iSPA CMS uses <span role="button" class="text-rose-500"> for delete icons.
    */
   async clickRowDelete(rowText: string) {
     const row = this.rowByText(rowText)
-    await row.locator('button, .ant-btn-danger, [class*="delete"]').filter({ hasText: /delete|Delete|xóa/i }).first().click()
+    // Try text-based first
+    const textBtn = row.locator('button, .ant-btn-danger').filter({ hasText: /delete|Delete|xóa/i }).first()
+    if (await textBtn.isVisible().catch(() => false)) {
+      await textBtn.click()
+    } else {
+      // Icon-only: delete is the rose/red colored action span
+      const deleteIcon = row.locator('[role="button"].text-rose-500').first()
+      if (await deleteIcon.isVisible().catch(() => false)) {
+        await deleteIcon.click()
+      } else {
+        // Fallback: last role="button" in the action cell
+        const actionBtns = row.locator('.ant-table-cell-fix-right [role="button"], td:last-child [role="button"]')
+        await actionBtns.last().click()
+      }
+    }
   }
 
   /**
-   * Search using the table's search input.
+   * Search using the module's search input (not the global header search).
+   * Targets the search input within the main content area.
    */
   async search(query: string) {
-    const searchInput = this.page.locator('input[placeholder*="search" i], input[placeholder*="tìm" i]').first()
+    // Target module search within main content, avoiding global header search
+    const mainContent = this.page.locator('main, [class*="content"]').first()
+    const searchInput = mainContent.locator('input[placeholder*="search" i], input[placeholder*="tìm" i], input[placeholder*="Search" i]').first()
     await searchInput.fill(query)
     await searchInput.press('Enter')
     await this.waitLoaded()

@@ -17,7 +17,7 @@ export const ResponseContract = {
 
   /**
    * Assert paginated list response shape.
-   * Expected: { status: 'success', data: { data: [...], current_page, total, per_page } }
+   * iSPA CMS uses camelCase keys: { status: 'success', data: { data: [...], currentPage, total, perPage, totalPages } }
    */
   assertPaginatedList(exchange: CapturedExchange) {
     const body = exchange.response.body as Record<string, unknown>
@@ -25,9 +25,9 @@ export const ResponseContract = {
     const data = body.data as Record<string, unknown>
     expect(data).toHaveProperty('data')
     expect(Array.isArray(data.data)).toBe(true)
-    expect(data).toHaveProperty('current_page')
+    expect(data).toHaveProperty('currentPage')
     expect(data).toHaveProperty('total')
-    expect(data).toHaveProperty('per_page')
+    expect(data).toHaveProperty('perPage')
   },
 
   /**

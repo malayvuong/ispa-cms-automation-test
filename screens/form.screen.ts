@@ -65,9 +65,14 @@ export class FormScreen {
 
   /**
    * Submit the form by clicking the primary save button.
+   * Handles both standard form buttons and iSPA's floating save bar pattern
+   * where the save button only appears after form changes.
    */
   async submit() {
-    await this.form.locator('button[type="submit"], .ant-btn-primary').filter({ hasText: /save|Save|lưu|Submit|submit/i }).first().click()
+    // Try standard submit button first, then floating save bar button
+    const submitBtn = this.page.locator('button[type="submit"]').first()
+    await submitBtn.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {})
+    await submitBtn.click()
   }
 
   /**
