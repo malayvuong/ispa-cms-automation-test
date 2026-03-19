@@ -38,7 +38,12 @@ export class Cleanup {
    * Only targets entities where search-by-prefix is reliable.
    */
   async cleanupBySweep() {
-    const sweepableEntities = ['post', 'user', 'category', 'product', 'brand']
+    const sweepableEntities = [
+      'post', 'user', 'category', 'product', 'brand',
+      're-project', 're-investor', 're-property',
+      'edu-subject', 'edu-instructor',
+      'role', 'language',
+    ]
 
     for (const entityName of sweepableEntities) {
       try {
