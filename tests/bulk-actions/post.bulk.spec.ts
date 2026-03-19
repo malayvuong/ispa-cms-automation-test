@@ -119,10 +119,8 @@ test.describe('Post Bulk Actions', () => {
 
       const postA = await factory.createPost({ name: nameA })
       const postB = await factory.createPost({ name: nameB })
-      test.skip(
-        postA.response.status !== 'success' || postB.response.status !== 'success',
-        'Could not seed posts for bulk delete'
-      )
+      expect(postA.response.status, 'DataFactory.createPost() failed for postA — backend or auth may be broken').toBe('success')
+      expect(postB.response.status, 'DataFactory.createPost() failed for postB — backend or auth may be broken').toBe('success')
 
       await navigateAndFilter(page, table, `BulkDel-${runId}`)
 
@@ -165,7 +163,7 @@ test.describe('Post Bulk Actions', () => {
       const name = `e2e-test BulkUnpub-${runId}`
 
       const post = await factory.createPost({ name, status: 'published' })
-      test.skip(post.response.status !== 'success', 'Could not seed post')
+      expect(post.response.status, 'DataFactory.createPost() failed — backend or auth may be broken').toBe('success')
 
       await navigateAndFilter(page, table, `BulkUnpub-${runId}`)
       await table.assertRowExists(name)
@@ -178,8 +176,7 @@ test.describe('Post Bulk Actions', () => {
       capture.clear()
       const bar = bulkActionBar(page)
       const unpublishBtn = bar.locator('button:not([disabled])').filter({ hasText: /unpublish|tắt công khai/i }).first()
-      const hasUnpublish = await unpublishBtn.isVisible().catch(() => false)
-      test.skip(!hasUnpublish, 'Unpublish bulk action not found on this page')
+      await expect(unpublishBtn).toBeVisible({ timeout: 5000 })
 
       await unpublishBtn.click()
 
@@ -197,7 +194,7 @@ test.describe('Post Bulk Actions', () => {
       const name = `e2e-test BulkPub-${runId}`
 
       const post = await factory.createPost({ name, status: 'draft' })
-      test.skip(post.response.status !== 'success', 'Could not seed post')
+      expect(post.response.status, 'DataFactory.createPost() failed — backend or auth may be broken').toBe('success')
 
       await navigateAndFilter(page, table, `BulkPub-${runId}`)
 
@@ -214,8 +211,7 @@ test.describe('Post Bulk Actions', () => {
       capture.clear()
       const bar = bulkActionBar(page)
       const publishBtn = bar.locator('button:not([disabled])').filter({ hasText: /publish|công khai/i }).first()
-      const hasPublish = await publishBtn.isVisible().catch(() => false)
-      test.skip(!hasPublish, 'Publish bulk action not found on this page')
+      await expect(publishBtn).toBeVisible({ timeout: 5000 })
 
       await publishBtn.click()
 

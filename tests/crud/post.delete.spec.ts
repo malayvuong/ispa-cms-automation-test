@@ -6,7 +6,7 @@ test.describe('Post Delete', () => {
     const post = await factory.createPost()
     const name = post.name
 
-    test.skip(post.response.status !== 'success', 'Could not create seed post')
+    expect(post.response.status, 'DataFactory.createPost() failed — backend or auth may be broken').toBe('success')
 
     await page.goto('/iPanel/post/manage')
     await table.waitLoaded()
@@ -43,9 +43,8 @@ test.describe('Post Delete', () => {
 
     // Assert the delete API was called (could be DELETE or POST method)
     const deleteCall = capture.last(/\/post/, 'DELETE') || capture.last(/\/post.*destroy|\/post.*delete/i, 'POST')
-    if (deleteCall) {
-      expect(deleteCall.response.status).toBeLessThan(400)
-    }
+    expect(deleteCall, 'DELETE /post or POST /post/destroy should have been called').toBeDefined()
+    expect(deleteCall!.response.status).toBeLessThan(400)
 
     // Primary assertion: the row should be gone
     await table.assertRowNotExists(name)

@@ -7,7 +7,7 @@ test.describe('Post Edit', () => {
     // Seed a post via API
     const post = await factory.createPost()
 
-    test.skip(!post.uuid, 'Could not create seed post or retrieve UUID')
+    expect(post.uuid, 'DataFactory.createPost() failed — backend or auth may be broken').toBeTruthy()
 
     await page.goto(`/iPanel/post/update/${post.uuid}`)
     await form.waitReady()
@@ -21,7 +21,7 @@ test.describe('Post Edit', () => {
   test('update post saves changes', async ({ page, form, factory, capture }) => {
     const post = await factory.createPost()
 
-    test.skip(!post.uuid, 'Could not create seed post or retrieve UUID')
+    expect(post.uuid, 'DataFactory.createPost() failed — backend or auth may be broken').toBeTruthy()
 
     await page.goto(`/iPanel/post/update/${post.uuid}`)
     await form.waitReady()
