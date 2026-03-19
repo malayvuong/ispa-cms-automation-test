@@ -1,0 +1,63 @@
+import { test as base } from '@playwright/test'
+import { ApiClient } from '../helpers/api-client'
+import { RequestCapture } from '../helpers/request-capture'
+import { DataFactory } from './data.factory'
+import { Cleanup } from './cleanup.fixture'
+import { TableScreen } from '../screens/table.screen'
+import { FormScreen } from '../screens/form.screen'
+import { ModalScreen } from '../screens/modal.screen'
+import { SidebarScreen } from '../screens/sidebar.screen'
+
+/**
+ * Full test fixture with all cross-system test tools.
+ * Use this as the base for all test files.
+ */
+export const test = base.extend<{
+  api: ApiClient
+  capture: RequestCapture
+  factory: DataFactory
+  cleanup: Cleanup
+  table: TableScreen
+  form: FormScreen
+  modal: ModalScreen
+  sidebar: SidebarScreen
+}>({
+  api: async ({}, use) => {
+    const client = new ApiClient()
+    await client.login()
+    await use(client)
+  },
+
+  capture: async ({ page }, use) => {
+    const capture = new RequestCapture(page)
+    await capture.start()
+    await use(capture)
+    capture.stop()
+  },
+
+  factory: async ({ api }, use) => {
+    await use(new DataFactory(api))
+  },
+
+  cleanup: async ({ api }, use) => {
+    await use(new Cleanup(api))
+  },
+
+  table: async ({ page }, use) => {
+    await use(new TableScreen(page))
+  },
+
+  form: async ({ page }, use) => {
+    await use(new FormScreen(page))
+  },
+
+  modal: async ({ page }, use) => {
+    await use(new ModalScreen(page))
+  },
+
+  sidebar: async ({ page }, use) => {
+    await use(new SidebarScreen(page))
+  },
+})
+
+export { expect } from '@playwright/test'

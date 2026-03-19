@@ -1,16 +1,16 @@
+import { ApiClient } from './helpers/api-client'
+import { Cleanup } from './fixtures/cleanup.fixture'
+
 /**
- * Global teardown runs once after all test suites complete.
- * Handles cleanup of test data created during the run.
+ * Runs once after ALL tests complete.
+ * Sweeps all test-created records (identified by prefix).
  */
-async function globalTeardown() {
-  const cleanup = process.env.CLEANUP_AFTER_SUITE !== 'false'
-
-  if (!cleanup) {
-    console.log('[teardown] CLEANUP_AFTER_SUITE=false — skipping cleanup')
-    return
+export default async function globalTeardown() {
+  if (process.env.CLEANUP_AFTER_SUITE === 'true') {
+    const api = new ApiClient()
+    await api.login()
+    const cleanup = new Cleanup(api)
+    await cleanup.cleanupAll()
+    console.log('[global-teardown] Test data cleanup complete')
   }
-
-  console.log('[teardown] Suite-level cleanup complete')
 }
-
-export default globalTeardown
