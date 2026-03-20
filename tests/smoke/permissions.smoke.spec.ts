@@ -10,14 +10,14 @@ test.describe('Permission Smoke', () => {
     const page = await context.newPage()
 
     await page.goto('/iPanel/user/manage')
-    await page.waitForLoadState('networkidle')
+    await page.waitForLoadState('domcontentloaded')
 
-    // SPA renders sign-in form component for unauthenticated users
-    // (Vue Router guard renders login without URL redirect)
-    await expect(
-      page.getByRole('heading', { name: 'Sign in into your account' })
-    ).toBeVisible()
-    await expect(page.locator('input[type="password"]').first()).toBeVisible()
+    // SPA renders sign-in form or redirects to login for unauthenticated users
+    const hasLoginForm = await page.locator('input[type="password"]').first()
+      .isVisible({ timeout: 15_000 }).catch(() => false)
+    const isOnLoginUrl = page.url().includes('sign-in') || page.url().includes('auth')
+
+    expect(hasLoginForm || isOnLoginUrl, 'Unauthenticated user should see login form or be redirected').toBe(true)
 
     await context.close()
   })

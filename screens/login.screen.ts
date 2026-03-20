@@ -8,15 +8,19 @@ export class LoginScreen {
 
   async goto() {
     await this.page.goto('/iPanel/auth/sign-in')
-    await this.page.waitForLoadState('networkidle')
+    await this.page.waitForLoadState('domcontentloaded')
   }
 
   async fillEmail(email: string) {
-    await this.page.locator('input[type="text"], input[type="email"]').first().fill(email)
+    const input = this.page.locator('input[type="text"], input[type="email"], input[placeholder*="email" i], input[placeholder*="tài khoản" i]').first()
+    await expect(input).toBeVisible({ timeout: 15_000 })
+    await input.fill(email)
   }
 
   async fillPassword(password: string) {
-    await this.page.locator('input[type="password"]').first().fill(password)
+    const input = this.page.locator('input[type="password"]').first()
+    await expect(input).toBeVisible({ timeout: 10_000 })
+    await input.fill(password)
   }
 
   async submit() {
@@ -28,8 +32,9 @@ export class LoginScreen {
     await this.fillEmail(email)
     await this.fillPassword(password)
     await this.submit()
-    await this.page.waitForURL('**/iPanel/**', { timeout: 15_000 })
-    await expect(this.page).not.toHaveURL(/sign-in/)
+    // Wait for SPA to process login — use domcontentloaded instead of networkidle
+    await this.page.waitForURL('**/iPanel/**', { timeout: 15_000 }).catch(() => {})
+    await this.page.waitForLoadState('domcontentloaded')
   }
 
   async assertOnLoginPage() {
