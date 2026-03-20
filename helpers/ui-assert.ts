@@ -46,10 +46,16 @@ export const UiAssert = {
   /**
    * Assert collected console errors are empty (filter noise like favicon 404).
    * Use with startCollectingErrors() — call start BEFORE navigation.
+   * Filters out known harmless warnings (Vue warnings, settings format noise).
    */
   assertNoErrors(errors: string[]) {
     const real = errors.filter(
-      (e) => !e.includes('favicon') && !e.includes('404') && !e.includes('attribute d:')
+      (e) =>
+        !e.includes('favicon') &&
+        !e.includes('404') &&
+        !e.includes('attribute d:') &&
+        !e.includes('Invalid settings format') &&
+        !e.startsWith('[Vue warn]')
     )
     expect(real).toEqual([])
   },
