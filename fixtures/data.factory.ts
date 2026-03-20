@@ -25,15 +25,28 @@ import { settingCreateData } from '../data/setting.data'
  */
 export class DataFactory {
   private manifest: RunManifest
+  private callCount = 0
 
   constructor(private api: ApiClient) {
     this.manifest = new RunManifest()
   }
 
   /**
+   * Throttle API calls to avoid hitting 500 req/min rate limit.
+   * Adds a small delay every 10 calls.
+   */
+  private async throttle() {
+    this.callCount++
+    if (this.callCount % 10 === 0) {
+      await new Promise((r) => setTimeout(r, 1000))
+    }
+  }
+
+  /**
    * Generic create: posts to an entity endpoint and records in manifest.
    */
   async create(entity: string, data: Record<string, unknown>) {
+    await this.throttle()
     const policy = getPolicy(entity)
     const res = await this.api.post(policy.apiPrefix, data)
     const responseData = (res as any)?.data
@@ -51,6 +64,7 @@ export class DataFactory {
   }
 
   async createPost(overrides: Record<string, unknown> = {}) {
+    await this.throttle()
     const data = postCreateData(overrides)
     const res = await this.api.post('/post', data)
 
@@ -74,6 +88,7 @@ export class DataFactory {
   }
 
   async createCategory(overrides: Record<string, unknown> = {}) {
+    await this.throttle()
     const data = categoryCreateData(overrides)
     const res = await this.api.post('/category', data)
 
@@ -93,6 +108,7 @@ export class DataFactory {
   }
 
   async createUser(overrides: Record<string, unknown> = {}) {
+    await this.throttle()
     const data = userCreateData(overrides)
     const res = await this.api.post('/user', data)
 
@@ -133,6 +149,7 @@ export class DataFactory {
   }
 
   async createProduct(overrides: Record<string, unknown> = {}) {
+    await this.throttle()
     // Upload a blank image first if images not provided
     let images = overrides.images as number[] | undefined
     if (!images) {
@@ -161,6 +178,7 @@ export class DataFactory {
   }
 
   async createBrand(overrides: Record<string, unknown> = {}) {
+    await this.throttle()
     const data = brandCreateData(overrides)
     const res = await this.api.post('/brand', data)
 
@@ -183,6 +201,7 @@ export class DataFactory {
   }
 
   async createOrder(overrides: Record<string, unknown> = {}) {
+    await this.throttle()
     const data = orderCreateData(overrides)
     const res = await this.api.post('/order', data)
 
@@ -195,6 +214,7 @@ export class DataFactory {
   }
 
   async createReProject(overrides: Record<string, unknown> = {}) {
+    await this.throttle()
     const data = reProjectCreateData(overrides)
     const res = await this.api.post('/real-estate/project', data)
 
@@ -216,6 +236,7 @@ export class DataFactory {
   }
 
   async createReInvestor(overrides: Record<string, unknown> = {}) {
+    await this.throttle()
     const data = reInvestorCreateData(overrides)
     const res = await this.api.post('/real-estate/investor', data)
 
@@ -237,6 +258,7 @@ export class DataFactory {
   }
 
   async createReProperty(overrides: Record<string, unknown> = {}) {
+    await this.throttle()
     const data = rePropertyCreateData(overrides)
     const res = await this.api.post('/real-estate/property', data)
 
@@ -258,6 +280,7 @@ export class DataFactory {
   }
 
   async createEduSubject(overrides: Record<string, unknown> = {}) {
+    await this.throttle()
     const data = eduSubjectCreateData(overrides)
     const res = await this.api.post('/education/subjects', data)
 
@@ -279,6 +302,7 @@ export class DataFactory {
   }
 
   async createEduInstructor(overrides: Record<string, unknown> = {}) {
+    await this.throttle()
     const data = eduInstructorCreateData(overrides)
     const res = await this.api.post('/education/instructors', data)
 
@@ -300,6 +324,7 @@ export class DataFactory {
   }
 
   async createRole(overrides: Record<string, unknown> = {}) {
+    await this.throttle()
     const data = roleCreateData(overrides)
     const res = await this.api.post('/role', data)
 
@@ -322,6 +347,7 @@ export class DataFactory {
   }
 
   async createLanguage(overrides: Record<string, unknown> = {}) {
+    await this.throttle()
     const data = languageCreateData(overrides)
     const res = await this.api.post('/language', data)
 
@@ -344,6 +370,7 @@ export class DataFactory {
   }
 
   async createContact(overrides: Record<string, unknown> = {}) {
+    await this.throttle()
     const data = contactCreateData(overrides)
     const res = await this.api.post('/contact', data)
 
@@ -365,6 +392,7 @@ export class DataFactory {
   }
 
   async createEmail(overrides: Record<string, unknown> = {}) {
+    await this.throttle()
     const data = emailCreateData(overrides)
     const res = await this.api.post('/email', data)
 
@@ -386,6 +414,7 @@ export class DataFactory {
   }
 
   async createMenu(overrides: Record<string, unknown> = {}) {
+    await this.throttle()
     const data = menuCreateData(overrides)
     const res = await this.api.post('/menu', data)
 
@@ -408,6 +437,7 @@ export class DataFactory {
   }
 
   async createWidget(overrides: Record<string, unknown> = {}) {
+    await this.throttle()
     const data = widgetCreateData(overrides)
     const res = await this.api.post('/widget', data)
 
@@ -430,6 +460,7 @@ export class DataFactory {
   }
 
   async createSetting(overrides: Record<string, unknown> = {}) {
+    await this.throttle()
     const data = settingCreateData(overrides)
     const res = await this.api.post('/setting', data)
 

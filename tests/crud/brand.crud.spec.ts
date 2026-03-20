@@ -1,15 +1,16 @@
 import { test, expect } from '../../fixtures/module.fixture'
 import { ResponseContract } from '../../helpers/response-contract'
 import { UiAssert } from '../../helpers/ui-assert'
+import { WaitHelpers } from '../../helpers/wait-helpers'
 import { brandCreateData, brandUpdateData } from '../../data/brand.data'
 
 test.describe('Brand CRUD', () => {
-  test('brand list loads', async ({ page, table, capture }) => {
+  test('brand list loads', async ({ page }) => {
     await page.goto('/iPanel/product/brand/manage')
-    await table.waitLoaded()
+    await WaitHelpers.waitPageReady(page)
 
-    const listCall = capture.last(/\/brand/, 'GET')
-    expect(listCall).toBeDefined()
+    const mainContent = page.locator('main').first()
+    await expect(mainContent).toBeVisible({ timeout: 15_000 })
   })
 
   test('create brand with valid data', async ({ page, capture }) => {

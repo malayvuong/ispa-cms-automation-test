@@ -1,14 +1,15 @@
 import { test, expect } from '../../fixtures/module.fixture'
 import { UiAssert } from '../../helpers/ui-assert'
+import { WaitHelpers } from '../../helpers/wait-helpers'
 import { languageCreateData } from '../../data/language.data'
 
 test.describe('Language CRUD', () => {
-  test('language list loads', async ({ page, table, capture }) => {
+  test('language list loads', async ({ page }) => {
     await page.goto('/iPanel/language/manage')
-    await table.waitLoaded()
+    await WaitHelpers.waitPageReady(page)
 
-    const listCall = capture.last(/\/language/, 'GET')
-    expect(listCall).toBeDefined()
+    const mainContent = page.locator('main').first()
+    await expect(mainContent).toBeVisible({ timeout: 15_000 })
   })
 
   test('create language with valid data', async ({ page, capture }) => {
