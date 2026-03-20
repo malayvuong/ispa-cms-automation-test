@@ -733,6 +733,170 @@ All assert: not sign-in, body not empty, no console errors.
 
 ---
 
+### 3.6b MODULE: Order Settings & Config
+
+> **Architecture Reference:** `app/Console/Commands/SyncOrderSettingCommand.php`
+> Settings stored in `settings` table with key pattern: `{group}.{parent_group}.{key}`
+> Frontend loads via `GET /setting?type=order,payment` → groups by `input_setting.parent_group`
+> Saves via `PUT /setting/{id}/quick` (immediate sync per field)
+
+#### Settings Group Map
+
+| parent_group | Sub-groups | Setting Count | Key Settings |
+|-------------|-----------|---------------|-------------|
+| **product** | — | 5 | default_product_visibility, allow_guest_view_price, auto_generate_sku, default_tax_rate, default_inventory_warning_level |
+| **order** | notification | 12 | enable, prefix, auto_expire_minutes, min/max_amount, require_user_login, allow_guest_checkout, requires_shipping, tracking_enabled, max_items, notes_enabled + 5 notification toggles |
+| **coupon** | — | 5 | enable_coupons, allow_stackable_coupon, auto_apply_best_coupon, minimum_order_value_for_coupon, code_prefix |
+| **invoice** | — | 5 | enable_invoice_generation, provider (e-invoice/manual), send_to_email, expiration_days, require_tax_code |
+| **refund** | — | 5 | enable_refund, method_default (original/store_credit), max_refund_days_after_purchase, require_reason_for_refund, approval_required |
+| **payment** | vnpay, zalopay, momo, stripe | 20+ | enable, allow_bank_transfer, allow_cod, currency, default_gateway (cod/bank/momo/stripe/vnpay/zalopay), gateway credentials per provider |
+| **shipment** | — | 4 | default_carrier, auto_send_tracking_email, carrier_webhook_url, default_package_dimensions |
+| **tax** | — | 4 | enabled, default_tax_percentage, show_tax_in_invoice, inclusive_price |
+| **display** | — | 2 | currency_symbol_position (before/after), default_product_sorting (newest/price/rating) |
+| **logistics** | ghn, ghtk, viettelpost, dhl, ups, fedex | 40+ | Per-carrier: enabled, token, auto_create_order, default_service, webhook_url, pickup_address |
+
+#### FLOW: Order Config — Load Product Settings
+**File:** `tests/crud/order-config.spec.ts` *(proposed)*
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to `/iPanel/order/config/product` | Config page loads |
+| 2 | Assert GET `/setting?type=order` called | Settings fetched |
+| 3 | Assert product settings rendered (5 items) | Fields visible |
+| 4 | Assert `default_product_visibility` has select with options (published/pending/draft) | Select rendered |
+| 5 | Assert `allow_guest_view_price` has toggle switch | Boolean switch visible |
+
+**API:** `GET /api/v2/admin/setting?type=order`
+**Status:** 🆕 Not yet written
+
+#### FLOW: Order Config — Load Order Settings
+**File:** `tests/crud/order-config.spec.ts` *(proposed)*
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to `/iPanel/order/config/order` | Config page loads |
+| 2 | Assert order settings rendered | Fields visible |
+| 3 | Assert `enable` toggle visible | Boolean switch |
+| 4 | Assert `prefix` text input visible | Text field |
+| 5 | Assert notification sub-group section visible | Sub-group header |
+| 6 | Assert notification toggles: admin_on_new_order, user_on_status_change | Toggle switches |
+
+**Status:** 🆕 Not yet written
+
+#### FLOW: Order Config — Load Payment Settings with Sub-groups
+**File:** `tests/crud/order-config.spec.ts` *(proposed)*
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to `/iPanel/order/config/payment` | Config page loads |
+| 2 | Assert payment settings rendered | Fields visible |
+| 3 | Assert `enable` toggle visible | Boolean switch |
+| 4 | Assert `default_gateway` select with options (cod/bank/momo/stripe) | Select rendered |
+| 5 | Assert `currency` select with 16 currency options (VND, USD, EUR...) | Multi-option select |
+| 6 | Assert VNPay sub-group section visible | Sub-group: tmn_code, hash_secret, url, sandbox_mode |
+| 7 | Assert ZaloPay sub-group section visible | Sub-group: app_id, key1, key2, endpoint |
+| 8 | Assert MoMo sub-group section visible | Sub-group: partner_code, access_key, secret_key |
+| 9 | Assert Stripe sub-group section visible | Sub-group: publishable_key, secret, test keys |
+
+**Status:** 🆕 Not yet written
+
+#### FLOW: Order Config — Load Logistics Settings
+**File:** `tests/crud/order-config.spec.ts` *(proposed)*
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to `/iPanel/order/config/logistics` | Config page loads |
+| 2 | Assert `available_carriers` multi-select visible | Multi-select with GHN/GHTK/VTP/DHL/UPS/FedEx |
+| 3 | Assert GHN sub-group visible | ghn_enabled, ghn_token, ghn_shop_id, ghn_auto_create_order |
+| 4 | Assert GHTK sub-group visible | ghtk_enabled, ghtk_token |
+| 5 | Assert Viettel Post sub-group visible | vtp_enabled, vtp_token, vtp_customer_code |
+| 6 | Assert DHL sub-group visible | dhl_enabled, dhl_token, dhl_account_number |
+
+**Status:** 🆕 Not yet written
+
+#### FLOW: Order Config — Save Setting (Immediate Sync)
+**File:** `tests/crud/order-config.spec.ts` *(proposed)*
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to `/iPanel/order/config/order` | Config page loads |
+| 2 | Find a boolean toggle (e.g., `notes_enabled`) | Toggle visible |
+| 3 | Click toggle to change value | Value toggled |
+| 4 | Assert PUT `/setting/{id}/quick` called | Immediate save fired |
+| 5 | Assert response status < 400 | Save success |
+| 6 | Reload page | Page reloads |
+| 7 | Assert toggle reflects saved value | Value persisted |
+
+**API:** `PUT /api/v2/admin/setting/{id}/quick`
+**Status:** 🆕 Not yet written
+
+#### FLOW: Order Config — Load Refund Settings
+**File:** `tests/crud/order-config.spec.ts` *(proposed)*
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to `/iPanel/order/config/refund` | Config page loads |
+| 2 | Assert `enable_refund` toggle visible | Boolean switch |
+| 3 | Assert `method_default` select (original/store_credit) | Select rendered |
+| 4 | Assert `max_refund_days_after_purchase` number input | Number field with value 30 |
+| 5 | Assert `require_reason_for_refund` toggle | Boolean switch |
+| 6 | Assert `approval_required` toggle | Boolean switch |
+
+**Status:** 🆕 Not yet written
+
+#### FLOW: Order Config — Load Invoice Settings
+**File:** `tests/crud/order-config.spec.ts` *(proposed)*
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to `/iPanel/order/config/invoice` | Config page loads |
+| 2 | Assert `enable_invoice_generation` toggle visible | Boolean switch |
+| 3 | Assert `provider` select (e-invoice/manual) | Select rendered |
+| 4 | Assert `expiration_days` number input | Number field |
+
+**Status:** 🆕 Not yet written
+
+#### FLOW: Order Config — Load Coupon Settings
+**File:** `tests/crud/order-config.spec.ts` *(proposed)*
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to `/iPanel/order/config/coupon` | Config page loads |
+| 2 | Assert `enable_coupons` toggle visible | Boolean switch |
+| 3 | Assert `allow_stackable_coupon` toggle | Boolean switch |
+| 4 | Assert `minimum_order_value_for_coupon` number input | Number field |
+
+**Status:** 🆕 Not yet written
+
+#### FLOW: Order Config — Load Tax Settings
+**File:** `tests/crud/order-config.spec.ts` *(proposed)*
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to `/iPanel/order/config/tax` | Config page loads |
+| 2 | Assert `enabled` toggle visible | Boolean switch |
+| 3 | Assert `default_tax_percentage` number input | Number field |
+| 4 | Assert `inclusive_price` toggle | Boolean switch |
+
+**Status:** 🆕 Not yet written
+
+#### FLOW: Order Config — Email Template Management
+**File:** `tests/crud/order-config.spec.ts` *(proposed)*
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to `/iPanel/order/config-email` | Email config loads |
+| 2 | Assert GET `/email-template?group=order` called | Templates fetched |
+| 3 | Assert template list visible | Templates rendered |
+| 4 | Click on a template | Template editor opens |
+| 5 | Assert template content editable | Content area visible |
+| 6 | Assert template variables extracted (e.g., `{{order_code}}`) | Variables listed |
+
+**API:** `GET /api/v2/admin/email-template`
+**Status:** 🆕 Not yet written
+
+---
+
 ### 3.7 MODULE: Real Estate
 
 #### FLOW: RE Project List
@@ -1099,6 +1263,7 @@ Same pattern for `/iPanel/education/instructors`.
 | **Order** | Cancel/Complete actions | Navigate to detail, click cancel/complete button, assert status change |
 | **Order** | Refund flow | Create order → detail → create refund → assert refund recorded |
 | **Order** | Shipment flow | Create order → detail → create shipment → ship → deliver |
+| **Order Config** | All 10 config page flows | See section 3.6b — 10 flows documented, need implementation |
 | **User** | Password reset | Edit user → click password button → fill → assert PUT `/user/{uuid}/password` |
 | **User** | Role assignment | Edit user → change role → save → verify role in list |
 | **Category** | Actual create + save | Currently only tests drawer open; should complete the save flow |
