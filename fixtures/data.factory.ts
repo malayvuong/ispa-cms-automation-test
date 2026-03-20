@@ -1,3 +1,5 @@
+import fs from 'node:fs'
+import path from 'node:path'
 import { ApiClient } from '../helpers/api-client'
 import { RunManifest } from './run-manifest'
 import { getPolicy } from '../config/identifier-policy'
@@ -115,8 +117,30 @@ export class DataFactory {
     return { ...data, uuid, response: res }
   }
 
+  /**
+   * Upload the 1x1 blank test image and return its upload ID.
+   */
+  async uploadBlankImage(): Promise<number | undefined> {
+    const imgPath = path.resolve(process.cwd(), 'fixtures/blank-1x1.png')
+    const fileBuffer = fs.readFileSync(imgPath)
+    const blob = new Blob([fileBuffer], { type: 'image/png' })
+
+    const formData = new FormData()
+    formData.append('file', blob, 'e2e-blank-1x1.png')
+
+    const res = await this.api.postFormData<any>('/upload/image', formData)
+    return (res as any)?.data?.id || (res as any)?.data?.upload_id
+  }
+
   async createProduct(overrides: Record<string, unknown> = {}) {
-    const data = productCreateData(overrides)
+    // Upload a blank image first if images not provided
+    let images = overrides.images as number[] | undefined
+    if (!images) {
+      const uploadId = await this.uploadBlankImage()
+      if (uploadId) images = [uploadId]
+    }
+
+    const data = productCreateData({ ...overrides, ...(images ? { images } : {}) })
     const res = await this.api.post('/product', data)
 
     let uuid: string | undefined

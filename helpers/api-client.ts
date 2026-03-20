@@ -88,6 +88,26 @@ export class ApiClient {
   }
 
   /**
+   * POST with multipart/form-data (for file uploads).
+   */
+  async postFormData<T = unknown>(path: string, formData: FormData): Promise<ApiResponse<T>> {
+    const h: Record<string, string> = {
+      'Accept': 'application/json',
+      'X-Requested-With': 'XMLHttpRequest',
+      'ISPA-ADMIN-AUTH-KEY': ADMIN_AUTH_KEY,
+    }
+    if (this.token) {
+      h['Authorization'] = `Bearer ${this.token}`
+    }
+    const res = await fetch(`${this.baseUrl}/api/v2/admin${path}`, {
+      method: 'POST',
+      headers: h,
+      body: formData,
+    })
+    return this.parseResponse<T>(res)
+  }
+
+  /**
    * Login and store token. Returns the auth response.
    */
   async login(username?: string, password?: string): Promise<ApiResponse> {
