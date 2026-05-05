@@ -178,7 +178,7 @@ API_BASE_URL=http://localhost:8000
 BUILD_VERSION=250430
 
 # Domain slug for cookie prefix generation
-DOMAIN_SLUG=cms-dev.local
+DOMAIN_SLUG=cms-dev.test
 
 # Test data prefix (all test-created records use this)
 TEST_DATA_PREFIX=e2e-test

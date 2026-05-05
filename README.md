@@ -41,7 +41,7 @@ Copy `.env.example` to `.env.local` and configure:
 | `ADMIN_PASSWORD` | `secret` | Admin login password |
 | `ADMIN_AUTH_KEY` | — | Auth key (matches `VITE_APP_ADMIN_AUTH_KEY` in base-admin) |
 | `BUILD_VERSION` | `250430` | Cache key for API requests |
-| `DOMAIN_SLUG` | `cms-dev.local` | Cookie prefix for domain |
+| `DOMAIN_SLUG` | `cms-dev.test` | Cookie prefix for domain |
 | `TEST_DATA_PREFIX` | `e2e-test` | Prefix for all test-created records |
 | `CLEANUP_AFTER_SUITE` | `true` | Auto-delete test data after run |
 | `LOW_ROLE_EMAIL` | — | Low-permission account for permission tests |
