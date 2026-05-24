@@ -31,4 +31,4 @@ This repository uses the workspace-level guard router for task-specific safety r
 - Local guard files: `/Users/malayvuong/Sites/2026/ispa-cms-workspace/docs/agent-guards/`.
 - Server guard files: `/var/www/workspaces/ispa/docs/agent-guards/`.
 - Before editing, select only guard files matching the touched surfaces and record `guard_selection`.
-- If this repo is `base-admin` or touches admin frontend code, also read `docs/maps/base-admin.yml`; after base-admin moves into `ispa-cms`, treat that map as a compatibility alias for module-owned admin paths.
+- If this repo is `base-admin` or touches admin frontend code, also read the workspace map at `/Users/malayvuong/Sites/2026/ispa-cms-workspace/docs/maps/base-admin.yml` locally or `/var/www/workspaces/ispa/docs/maps/base-admin.yml` on the server; after base-admin moves into `ispa-cms`, treat that map as a compatibility alias for module-owned admin paths.
