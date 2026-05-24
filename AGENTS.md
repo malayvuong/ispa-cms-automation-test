@@ -21,3 +21,14 @@ All AI agents operating in this repository MUST use both RTK and Caveman for the
 - Keep communication terse while preserving exact technical meaning.
 - Do not leave Caveman mode unless the user explicitly says to stop using Caveman or switch back to normal mode.
 - If the Caveman plugin/skill is unavailable, STOP and report the tooling issue before continuing.
+
+## Workspace Guard Router (MANDATORY)
+
+This repository uses the workspace-level guard router for task-specific safety rules.
+
+- Local guard router: `/Users/malayvuong/Sites/2026/ispa-cms-workspace/docs/maps/agent-guard-router.yml`.
+- Server guard router: `/var/www/workspaces/ispa/docs/maps/agent-guard-router.yml`.
+- Local guard files: `/Users/malayvuong/Sites/2026/ispa-cms-workspace/docs/agent-guards/`.
+- Server guard files: `/var/www/workspaces/ispa/docs/agent-guards/`.
+- Before editing, select only guard files matching the touched surfaces and record `guard_selection`.
+- If this repo is `base-admin` or touches admin frontend code, also read `docs/maps/base-admin.yml`; after base-admin moves into `ispa-cms`, treat that map as a compatibility alias for module-owned admin paths.
