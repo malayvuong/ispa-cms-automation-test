@@ -18,6 +18,19 @@
 - If unrelated changes block a clean commit, report the exact paths instead of force-staging.
 <!-- post-code-commit-guard:end -->
 
+<!-- ponytail-minimalism-guard:start -->
+## Ponytail Minimalism Guard
+
+- Default coding posture: apply Ponytail full mode as a constraint, not a replacement for project guards.
+- Before adding code, choose the first rung that fully satisfies the request: skip unneeded work, reuse existing project code, use stdlib/framework/native platform features, use already-installed dependencies, write one small local expression/function, then add the minimum new code.
+- Use `codebase-memory-mcp` graph tools (`search_graph`, `trace_path`, `get_code_snippet`, `query_graph`, `search_code`) for reuse and caller/callee checks before broad grep; use `rg` for exact literals/configs or when CBM is unavailable.
+- Do not add dependencies, abstractions, interfaces, factories, caches, queues, schedulers, configs, or scaffolding for "later" unless the current task has a verified second use or measured need.
+- Prefer deletion and narrow edits. Keep the fewest touched files that still preserve module ownership, runtime behavior, and existing contracts.
+- Never simplify away auth, permissions, privacy, input validation, security, accessibility, data-loss prevention, runtime/deploy proof, required tests, or explicit user requirements.
+- For non-trivial logic, leave the smallest useful runnable proof: focused test, assertion, build/smoke command, or runtime check.
+- If a shortcut is intentional and has a known ceiling, mark it with a short `ponytail:` comment naming the ceiling and the upgrade path.
+<!-- ponytail-minimalism-guard:end -->
+
 @/Users/malayvuong/.codex/RTK.md
 @RTK.md
 
